@@ -1,0 +1,55 @@
+{{ define "home-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "tab1-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "tab2-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "tab3-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "tab4-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "settings-full" }}
+{{ template "authenticated" . }}
+{{ end }}
+{{ define "authenticated" }}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{ block "title" . }}Hpotter{{ end }}</title>
+        <link rel="stylesheet" href="/static/css/output.css">
+        <link href="/static/images/honeypot.ico" rel="icon">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+              rel="stylesheet">
+        <script src="/static/js/main.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+                integrity="sha384-e6nUZLBkQ86NJ6TVVKAeSaK8jWa3NhkYWZFomE39AvDbQWeie9PlQqM3pmYW5d1g"
+                crossorigin="anonymous"></script>
+        <script src="https://unpkg.com/lucide@0.555.0"
+                integrity="sha384-6+SUO2QHALYZ6wEAChwdhfcbm4epM6QlMuMSLWOWOrc2nvdt0z66+ITlT3LGrTqA"
+                crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"
+                integrity="sha384-/TgkGk7p307TH7EXJDuUlgG3Ce1UVolAOFopFekQkkXihi5u/6OCvVKyz1W+idaz"
+                crossorigin="anonymous"></script>
+    </head>
+    <body class="bg-blue-800 flex flex-col overflow-hidden h-screen scrollbar-custom">
+        {{ template "header" . }}
+        <div></div>
+        <main class="flex-1 min-h-0">
+            {{ if eq .CurrentPage "home" }}
+            {{ template "home-content" . }}
+            {{ else if eq .CurrentPage "tab1" }}
+            {{ template "tab1-content" . }}
+            {{ else if eq .CurrentPage "settings" }}
+            {{ template "settings-content" . }}
+            {{ end }}
+        </main>
+    </body>
+</html>
+{{ end }}

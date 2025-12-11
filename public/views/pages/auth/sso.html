@@ -1,0 +1,7 @@
+{{ define "sso" }}
+<button class="btn-primary" hx-post="/api/v1/auth/sso">Login with Single Sign On</button>
+<a class="btn-link-primary mb-28"
+   hx-swap="innerHTML"
+   hx-get="/api/v1/auth/login"
+   hx-target="#login-div">Local Login</a>
+{{ end }}

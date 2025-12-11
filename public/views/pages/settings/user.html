@@ -1,0 +1,147 @@
+{{ define "settings-user-response" }}
+<nav id="settings-nav" hx-swap-oob="true" class="space-y-2">
+    {{ template "settings-nav-items" . }}
+</nav>
+<div id="settings-panel"
+     hx-swap-oob="true"
+     class="h-full flex flex-col border border-gray-300 bg-blue-900 rounded-lg p-6">
+    {{ template "settings-user" . }}
+</div>
+{{ end }}
+{{ define "settings-user" }}
+<div id="modal-container"></div>
+<div class="h-full flex flex-col">
+    <div class="flex flex-shrink-0 justify-between items-center mb-6">
+        <h1 class="text-white text-2xl font-bold">API Keys</h1>
+        <button hx-get="/settings/api-key-modal"
+                hx-target="#modal-container"
+                hx-swap="innerHTML"
+                class="px-4 py-2 bg-blue-400 text-white rounded-lg hover:bg-blue-500 transition-colors flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="20"
+                 height="20"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+            Create API Key
+        </button>
+    </div>
+    <div class="space-y-6 overflow-auto">
+        <p class="flex-shrink-0 text-gray-400 text-sm">
+            API keys allow you to authenticate with the API. Keep them secure and never share them.
+        </p>
+        <div id="api-keys-table" class="flex-1 min-h-0 rounded-lg">{{ template "api-keys-table-content" . }}</div>
+    </div>
+</div>
+{{ end }}
+{{ define "api-keys-table-content" }}
+{{ if .APIKeys }}
+<div class="flex-1 min-h-0">
+    <table class="w-full text-left text-white table-fixed">
+        <thead class="bg-blue-900 border-b border-gray-300 sticky top-0 z-10 flex-shrink-0">
+            <tr>
+                <th class="bg-blue-900 px-4 py-3 w-1/5">Name</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/5">Created</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/5">Expires</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/5">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range .APIKeys }}
+            <tr class="border-b border-gray-700 hover:bg-blue-800 transition-colors relative">
+                <td class="px-4 py-3 truncate">{{ .Name }}</td>
+                <td class="px-4 py-3 truncate text-sm text-white">{{ .CreatedAt.Format "Jan 02, 2006" }}</td>
+                <td class="px-4 py-3 truncate text-sm text-white">{{ .ExpiresAt.Format "Jan 02, 2006" }}</td>
+                <td class="px-4 py-3 relative">
+                    <div class="flex items-center">
+                        <span class="truncate w-20">
+                            {{ if .IsRevoked }}
+                            <span class="px-2 py-1 text-sm rounded-lg bg-red-400">Revoked</span>
+                            {{ else if .ExpiresAt.Before now }}
+                            <span class="px-2 py-1 text-sm rounded-lg bg-gray-600">Expired</span>
+                        {{ else }}
+                            <span class="px-2 py-1 text-sm rounded-lg bg-green-600">Active</span>
+                            {{ end }}
+                        </span>
+                        <div class="relative flex-shrink-0">
+                            {{ if not (or .IsRevoked (.ExpiresAt.Before now)) }}
+                            <button id="revoke-key-{{ .Id }}-button"
+                                    class="text-white hover:text-blue-400 focus:outline-none focus:text-blue-400 p-1 cursor-pointer"
+                                    onclick="toggleMenu('revoke-key-{{ .Id }}')">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="20"
+                                     height="20"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="M11 10.27 7 3.34" />
+                                    <path d="m11 13.73-4 6.93" />
+                                    <path d="M12 22v-2" />
+                                    <path d="M12 2v2" />
+                                    <path d="M14 12h8" />
+                                    <path d="m17 20.66-1-1.73" />
+                                    <path d="m17 3.34-1 1.73" />
+                                    <path d="M2 12h2" />
+                                    <path d="m20.66 17-1.73-1" />
+                                    <path d="m20.66 7-1.73 1" />
+                                    <path d="m3.34 17 1.73-1" />
+                                    <path d="m3.34 7 1.73 1" />
+                                    <circle cx="12" cy="12" r="2" />
+                                    <circle cx="12" cy="12" r="8" />
+                                </svg>
+                            </button>
+                            {{ end }}
+                            <div id="revoke-key-{{ .Id }}"
+                                 class="hidden absolute right-0 top-full mt-1 w-48 bg-blue-900 shadow-xl border border-gray-300 rounded-lg p-4 z-[1000]">
+                                <a class="px-4 py-2 text-white hover:bg-blue-400 flex items-center gap-2 border border-transparent rounded-lg w-full">
+                                    <button hx-delete="/settings/delete-api-key/{{ .Id }}"
+                                            hx-swap="none"
+                                            class="w-full text-left cursor-pointer text-white hover:bg-blue-400 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="16"
+                                             height="16"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6" />
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                        </svg>
+                                        Revoke
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td class="px-4 py-3 truncate"></td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+{{ else }}
+<div class="text-center py-12 bg-blue-900 rounded-lg border border-gray-600">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="48"
+         height="48"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         class="mx-auto mb-4 text-gray-400">
+        <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+        <path d="m21 2-9.6 9.6" />
+        <circle cx="7.5" cy="15.5" r="5.5" />
+    </svg>
+    <p class="text-gray-400 mb-2">No API keys yet</p>
+    <p class="text-gray-400 text-sm">Create your first API key to get started</p>
+</div>
+{{ end }}
+{{ end }}

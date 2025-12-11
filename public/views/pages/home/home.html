@@ -1,0 +1,60 @@
+{{ define "home" }}
+<header id="header" hx-swap-oob="true" class="top-header">
+    {{ template "header-content" . }}
+</header>
+{{ template "home-content" . }}
+{{ end }}
+{{ define "home-content" }}
+<div class="h-full flex flex-col p-4 gap-4">
+    <div class="flex-1 flex gap-4">
+        <div class="flex-1 border border-gray-300 bg-blue-900 rounded-lg p-4 card flex flex-col relative">
+            <h2 class="text-white font-semibold justify-center mb-4">Title 1</h2>
+            <div id="chart1-container" class="flex-1 relative min-h-0">
+                <canvas id="chart1"></canvas>
+            </div>
+            <div class="absolute top-4 right-4">{{ template "calendarMenu" .CalendarMenu1 }}</div>
+        </div>
+        <div class="flex-1 border border-gray-300 bg-blue-900 rounded-lg p-4 card flex flex-col relative">
+            <h2 class="text-white font-semibold justify-center mb-4">Title 1</h2>
+            <div id="chart2-container" class="flex-1 relative min-h-0">
+                <canvas id="chart2"></canvas>
+            </div>
+            <div class="absolute top-4 right-4">{{ template "calendarMenu" .CalendarMenu2 }}</div>
+        </div>
+    </div>
+    <div class="flex-1 border border-gray-300 bg-blue-900 rounded-lg p-4 card flex flex-col relative">
+        <h2 class="text-white font-semibold justify-center mb-4">Title 1</h2>
+        <div id="chart3-container" class="flex-1 relative min-h-0">
+            <canvas id="chart3"></canvas>
+        </div>
+        <div class="absolute top-4 right-4">{{ template "calendarMenu" .CalendarMenu3 }}</div>
+    </div>
+</div>
+{{ template "chart1" . }}
+{{ template "chart2" . }}
+{{ template "chart3" . }}
+{{ end }}
+{{ define "chart1" }}
+<script id="chart1-data" type="application/json">
+    {
+    "labels": {{ marshal .Chart1.Labels }},
+    "data": {{ marshal .Chart1.Data }}
+}
+</script>
+{{ end }}
+{{ define "chart2" }}
+<script id="chart2-data" type="application/json">
+    {
+    "labels": {{ marshal .Chart2.Labels }},
+    "data": {{ marshal .Chart2.Data }}
+}
+</script>
+{{ end }}
+{{ define "chart3" }}
+<script id="chart3-data" type="application/json">
+    {
+    "labels": {{ marshal .Chart3.Labels }},
+    "data": {{ marshal .Chart3.Data }}
+}
+</script>
+{{ end }}

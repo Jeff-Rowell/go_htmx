@@ -1,0 +1,132 @@
+{{ define "settings" }}
+<header id="header" hx-swap-oob="true" class="top-header">
+    {{ template "header-content" . }}
+</header>
+{{ template "settings-content" . }}
+{{ end }}
+{{ define "settings-content" }}
+<div id="modal-container"></div>
+<div class="h-full flex p-4 gap-4 min-h-0">
+    <div class="w-64 flex-shrink-0">
+        <div class="bg-blue-900 border border-gray-300 rounded-lg p-4">
+            <h2 class="text-white font-bold text-lg mb-4">Settings</h2>
+            <nav id="settings-nav" class="space-y-2">
+                {{ template "settings-nav-items" . }}
+            </nav>
+        </div>
+    </div>
+    <div class="flex-1 min-w-0">
+        <div id="settings-panel"
+             class="h-full flex flex-col border border-gray-300 bg-blue-900 rounded-lg p-6 min-h-0">
+            {{ if eq .ActiveSection "user" }}
+            {{ template "settings-user" . }}
+            {{ else if eq .ActiveSection "idp" }}
+            {{ template "settings-idp" . }}
+            {{ else if eq .ActiveSection "policies" }}
+            {{ template "settings-policies" . }}
+            {{ else if eq .ActiveSection "groups" }}
+            {{ template "settings-groups" . }}
+        {{ else }}
+            {{ template "settings-user" . }}
+            {{ end }}
+        </div>
+    </div>
+</div>
+{{ end }}
+{{ define "settings-nav-items" }}
+<a href="/settings/user"
+   hx-get="/settings/user"
+   hx-push-url="true"
+   class="block px-4 py-3 text-white rounded-lg transition-colors {{ if eq .ActiveSection "user" }}bg-blue-400{{ else }}hover:bg-blue-400{{ end }}">
+<div class="flex items-center gap-3 px-1">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="24"
+         height="24"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         class="lucide lucide-key-square-icon lucide-key-square">
+        <path d="M12.4 2.7a2.5 2.5 0 0 1 3.4 0l5.5 5.5a2.5 2.5 0 0 1 0 3.4l-3.7 3.7a2.5 2.5 0 0 1-3.4 0L8.7 9.8a2.5 2.5 0 0 1 0-3.4z" />
+        <path d="m14 7 3 3" />
+        <path d="m9.4 10.6-6.814 6.814A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814" />
+    </svg>
+    <span>API Keys<span>
+    </div>
+</a>
+{{ if .IsAdmin }}
+<a href="/settings/idp"
+   hx-get="/settings/idp"
+   hx-push-url="true"
+   class="block px-4 py-3 text-white rounded-lg transition-colors {{ if eq .ActiveSection "idp" }}bg-blue-400{{ else }}hover:bg-blue-400{{ end }}">
+<div class="flex items-center gap-3">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="20"
+         height="20"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+    <span>IdP Settings</span>
+</div>
+</a>
+<a href="/settings/policies"
+   hx-get="/settings/policies"
+   hx-push-url="true"
+   class="block px-4 py-3 text-white rounded-lg transition-colors {{ if eq .ActiveSection "policies" }}bg-blue-400{{ else }}hover:bg-blue-400{{ end }}">
+<div class="flex items-center gap-3">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="24"
+         height="24"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         class="lucide lucide-scroll-text-icon lucide-scroll-text">
+        <path d="M15 12h-5" />
+        <path d="M15 8h-5" />
+        <path d="M19 17V5a2 2 0 0 0-2-2H4" />
+        <path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" />
+    </svg>
+    <span>Policies</span>
+</div>
+<a href="/settings/groups"
+   hx-get="/settings/groups"
+   hx-push-url="true"
+   class="block px-4 py-3 text-white rounded-lg transition-colors {{ if eq .ActiveSection "groups" }}bg-blue-400{{ else }}hover:bg-blue-400{{ end }}">
+<div class="flex items-center gap-3">
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="24"
+         height="24"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         class="lucide lucide-boxes-icon lucide-boxes">
+        <path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z" />
+        <path d="m7 16.5-4.74-2.85" />
+        <path d="m7 16.5 5-3" />
+        <path d="M7 16.5v5.17" />
+        <path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z" />
+        <path d="m17 16.5-5-3" />
+        <path d="m17 16.5 4.74-2.85" />
+        <path d="M17 16.5v5.17" />
+        <path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z" />
+        <path d="M12 8 7.26 5.15" />
+        <path d="m12 8 4.74-2.85" />
+        <path d="M12 13.5V8" />
+    </svg>
+    <span>Groups</span>
+</div>
+</a>
+{{ end }}
+{{ end }}

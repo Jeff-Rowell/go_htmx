@@ -1,0 +1,202 @@
+{{ define "tab1" }}
+<header id="header" hx-swap-oob="true" class="top-header">
+    {{ template "header-content" . }}
+</header>
+{{ template "tab1-content" . }}
+{{ end }}
+{{ define "tab1-content" }}
+<div class="h-full flex flex-col p-4">
+    <div class="flex-1 border border-gray-300 bg-blue-900 rounded-lg p-4 card flex flex-col min-h-0 overflow-auto">
+        <div class="flex justify-between items-center mb-4">
+            <h1 class="text-white text-xl font-bold">Tab 1</h1>
+            <div class="flex items-center gap-2">
+                <label class="text-white text-sm">Rows per page:</label>
+                <select id="page-size-select"
+                        class="bg-blue-800 text-white border border-gray-600 rounded-lg px-2 py-1 text-sm"
+                        hx-get="/api/v1/tab1?page=1"
+                        hx-target="#table-content"
+                        hx-swap="innerHTML"
+                        hx-include="this"
+                        name="page_size">
+                    <option value="10" {{ if eq .Pagination.PageSize 10 }}selected{{ end }}>10
+                    </option>
+                    <option value="25" {{ if eq .Pagination.PageSize 25 }}selected{{ end }}>25
+                    </option>
+                    <option value="50" {{ if eq .Pagination.PageSize 50 }}selected{{ end }}>50
+                    </option>
+                    <option value="100" {{ if eq .Pagination.PageSize 100 }}selected{{ end }}>100
+                    </option>
+                </select>
+            </div>
+        </div>
+        <div id="table-content" class="flex-1 flex flex-col min-h-0">{{ template "tab1-table" . }}</div>
+    </div>
+</div>
+<div id="modal-container"></div>
+{{ end }}
+{{ define "tab1-table" }}
+<div class="flex items-center mb-4 pb-4 border-b border-gray-700 flex-shrink-0">
+    <div class="text-white text-sm">
+    Showing {{ if gt .Pagination.TotalItems 0 }}{{ add (mul (sub .Pagination.CurrentPage 1) .Pagination.PageSize) 1 }}{{ else }}0{{ end }}
+        to {{ min (mul .Pagination.CurrentPage .Pagination.PageSize) .Pagination.TotalItems }}
+        of {{ .Pagination.TotalItems }} items
+    </div>
+</div>
+<div class="flex-1 overflow-auto min-h-0">
+    <table class="w-full text-left text-white table-fixed">
+        <thead class="bg-blue-900 border-b border-gray-300 sticky top-0 z-10">
+            <tr>
+                <th class="bg-blue-900 px-4 py-3 w-1/4">Column 1</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/4">Column 2</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/4">Column 3</th>
+                <th class="bg-blue-900 px-4 py-3 w-1/4">Column 4</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{ range $index, $row := .TableData }}
+            <tr class="border-b border-gray-700 hover:bg-blue-800 transition-colors relative">
+                <td class="px-4 py-3 truncate">{{ $row.Col1 }}</td>
+                <td class="px-4 py-3 truncate">{{ $row.Col2 }}</td>
+                <td class="px-4 py-3 truncate">{{ $row.Col3 }}</td>
+                <td class="px-4 py-3 relative">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="truncate flex-1">{{ $row.Col4 }}</span>
+                        <div class="relative flex-shrink-0">
+                            <button id="row-menu-{{ $index }}-button"
+                                    class="text-white hover:text-blue-400 focus:outline-none focus:text-blue-400 p-1 cursor-pointer"
+                                    onclick="toggleMenu('row-menu-{{ $index }}')">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="20"
+                                     height="20"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2"
+                                     stroke-linecap="round"
+                                     stroke-linejoin="round">
+                                    <path d="M11 10.27 7 3.34" />
+                                    <path d="m11 13.73-4 6.93" />
+                                    <path d="M12 22v-2" />
+                                    <path d="M12 2v2" />
+                                    <path d="M14 12h8" />
+                                    <path d="m17 20.66-1-1.73" />
+                                    <path d="m17 3.34-1 1.73" />
+                                    <path d="M2 12h2" />
+                                    <path d="m20.66 17-1.73-1" />
+                                    <path d="m20.66 7-1.73 1" />
+                                    <path d="m3.34 17 1.73-1" />
+                                    <path d="m3.34 7 1.73 1" />
+                                    <circle cx="12" cy="12" r="2" />
+                                    <circle cx="12" cy="12" r="8" />
+                                </svg>
+                            </button>
+                            <div id="row-menu-{{ $index }}"
+                                 class="hidden absolute right-0 top-full mt-1 w-48 bg-blue-900 shadow-xl border border-gray-300 rounded-lg p-4 z-[1000]">
+                                <a class="px-4 py-2 text-white hover:bg-blue-400 flex items-center gap-2 border border-transparent rounded-lg">
+                                    <button hx-get="/api/v1/tab1/download-modal/{{ $row.Id }}"
+                                            hx-swap="none"
+                                            class="w-full text-left text-white cursor-pointer hover:bg-blue-400 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="16"
+                                             height="16"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                            <polyline points="7 10 12 15 17 10" />
+                                            <line x1="12" y1="15" x2="12" y2="3" />
+                                        </svg>
+                                        Download
+                                    </button>
+                                </a>
+                                <a class="px-4 py-2 text-white hover:bg-blue-400 flex items-center gap-2 border border-transparent rounded-lg">
+                                    <button hx-get="/api/v1/tab1/update-modal/{{ $row.Id}}"
+                                            hx-swap="none"
+                                            class="w-full text-left text-white cursor-pointer hover:bg-blue-400 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="16"
+                                             height="16"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                                        </svg>
+                                        Update
+                                    </button>
+                                </a>
+                                <a class="px-4 py-2 text-white hover:bg-blue-400 flex items-center gap-2 border border-transparent rounded-lg w-full">
+                                    <button hx-get="/api/v1/tab1/delete-modal/{{ $row.Id }}"
+                                            hx-swap="none"
+                                            class="w-full text-left cursor-pointer text-white hover:bg-blue-400 flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="16"
+                                             height="16"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6" />
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                        </svg>
+                                        Delete
+                                    </button>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {{ end }}
+        </tbody>
+    </table>
+</div>
+<div class="flex items-center justify-center pt-4 border-t border-gray-700 flex-shrink-0 mt-auto">
+    <div class="flex gap-2 items-center">
+        <button hx-get="/api/v1/tab1?page={{ sub .Pagination.CurrentPage 1 }}&page_size={{ .Pagination.PageSize }}"
+                hx-target="#table-content"
+                hx-swap="innerHTML"
+                {{ if not .Pagination.HasPrev }}
+                disabled
+                {{ end }}
+                class="px-3 py-1 bg-blue-800 text-white rounded hover:bg-blue-750 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+            Previous
+        </button>
+        {{ if gt (index .Pagination.PageRange 0) 1 }}
+        <button hx-get="/api/v1/tab1?page=1&page_size={{ .Pagination.PageSize }}"
+                hx-target="#table-content"
+                hx-swap="innerHTML"
+                class="px-3 py-1 bg-blue-800 text-white rounded hover:bg-blue-750">1</button>
+        <span class="text-white px-2">...</span>
+        {{ end }}
+        {{ range .Pagination.PageRange }}
+    <button hx-get="/api/v1/tab1?page={{ . }}&page_size={{ $.Pagination.PageSize }}"
+            hx-target="#table-content"
+            hx-swap="innerHTML"
+            class="px-3 py-1 rounded {{ if eq . $.Pagination.CurrentPage }}bg-blue-400{{ else }}bg-blue-800 cursor-pointer hover:bg-blue-750{{ end }} text-white">
+        {{ . }}
+    </button>
+    {{ end }}
+    {{ if lt (index .Pagination.PageRange (sub (len .Pagination.PageRange) 1)) .Pagination.TotalPages }}
+    <span class="text-white px-2">...</span>
+    <button hx-get="/api/v1/tab1?page={{ .Pagination.TotalPages }}&page_size={{ .Pagination.PageSize }}"
+            hx-target="#table-content"
+            hx-swap="innerHTML"
+            class="px-3 py-1 bg-blue-800 text-white rounded hover:bg-blue-750 cursor-pointer">
+        {{ .Pagination.TotalPages }}
+    </button>
+    {{ end }}
+    <button hx-get="/api/v1/tab1?page={{ add .Pagination.CurrentPage 1 }}&page_size={{ .Pagination.PageSize }}"
+            hx-target="#table-content"
+            hx-swap="innerHTML"
+            {{ if not .Pagination.HasNext }}
+            disabled
+            {{ end }}
+            class="px-3 py-1 bg-blue-800 text-white rounded hover:bg-blue-750 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+        Next
+    </button>
+</div>
+</div>
+{{ end }}

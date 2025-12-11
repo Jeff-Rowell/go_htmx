@@ -1,0 +1,16 @@
+{{ define "settings-policies-response" }}
+<nav id="settings-nav" hx-swap-oob="true" class="space-y-2">
+    {{ template "settings-nav-items" . }}
+</nav>
+<div id="settings-panel"
+     hx-swap-oob="true"
+     class="h-full border border-gray-300 bg-blue-900 rounded-lg p-6">{{ template "settings-policies" . }}</div>
+{{ end }}
+{{ define "settings-policies" }}
+<div class="h-full flex flex-col">
+    <h1 class="text-white text-2xl font-bold mb-6">Policy Management</h1>
+    <div class="space-y-6">
+        <p class="text-gray-300">TODO: define policy definitions here</p>
+    </div>
+</div>
+{{ end }}

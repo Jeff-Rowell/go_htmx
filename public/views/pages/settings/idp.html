@@ -1,0 +1,63 @@
+{{ define "settings-idp-response" }}
+<nav id="settings-nav" hx-swap-oob="true" class="space-y-2">
+    {{ template "settings-nav-items" . }}
+</nav>
+<div id="settings-panel"
+     hx-swap-oob="true"
+     class="h-full border border-gray-300 bg-blue-900 rounded-lg p-6">{{ template "settings-idp" . }}</div>
+{{ end }}
+{{ define "settings-idp" }}
+<div class="h-full flex flex-col">
+    <h1 class="text-white text-2xl font-bold mb-6">Identity Provider Settings</h1>
+    <div class="max-w-2xl">
+        <form hx-post="/settings/configure-idp"
+              hx-target="this"
+              hx-swap="outerHTML"
+              class="space-y-4">
+            {{ if .IdPFormData.Error }}
+            <p class="text-red-400 text-sm">{{ .IdPFormData.Error }}</p>
+            {{ end }}
+            {{ if .IdPFormData.Success }}
+            <p class="text-green-500 text-sm">{{ .IdPFormData.Success }}</p>
+            {{ end }}
+            <div>
+                <label for="idp_sso_url" class="block text-sm font-medium text-white mb-2">IdP SSO URL</label>
+                <input type="url"
+                       {{ if .IdPFormData.IdPSSOURL }}
+                       value="{{ .IdPFormData.IdPSSOURL }}"
+                       {{ end }}
+                       id="idp_sso_url"
+                       name="idp_sso_url"
+                       class="w-full px-4 py-2 bg-blue-800 text-white border border-gray-600 rounded-lg focus:outline-none focus:border-blue-400"
+                       required>
+            </div>
+            <div>
+                <label for="idp_entity_id" class="block text-sm font-medium text-white mb-2">IdP Entity ID</label>
+                <input type="url"
+                       {{ if .IdPFormData.IdPEntityId }}
+                       value="{{ .IdPFormData.IdPEntityId }}"
+                       {{ end }}
+                       id="idp_entity_id"
+                       name="idp_entity_id"
+                       class="w-full px-4 py-2 bg-blue-800 text-white border border-gray-600 rounded-lg focus:outline-none focus:border-blue-400"
+                       required>
+            </div>
+            <div>
+                <label for="idp_certificate"
+                       class="block text-sm font-medium text-white mb-2">IdP x509 Certificate</label>
+                <textarea id="idp_certificate"
+                          name="idp_certificate"
+                          rows="8"
+                          class="w-full px-4 py-2 bg-blue-800 text-white border border-gray-600 rounded-lg focus:outline-none focus:border-blue-400 font-mono text-sm"
+                          required>{{ if .IdPFormData.IdPCertificate }}{{ .IdPFormData.IdPCertificate }}{{ end }}</textarea>
+            </div>
+            <div class="flex gap-3 pt-4">
+                <button type="submit"
+                        class="px-6 py-2 bg-blue-400 hover:bg-blue-500 rounded-lg text-white transition-colors">
+                    Save Configuration
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
